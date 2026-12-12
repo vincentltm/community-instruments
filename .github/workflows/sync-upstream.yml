@@ -1,0 +1,54 @@
+name: Sync Upstream Projects
+
+on:
+  schedule:
+    # Weekly on Monday at 05:00 UTC (before MultiTouch's Monday 06:00 UTC catalog build)
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Sync new projects from Synthux-Academy/community-instruments
+        id: sync
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/Synthux-Academy/community-instruments.git || git remote set-url upstream https://github.com/Synthux-Academy/community-instruments.git
+          git fetch upstream main
+
+          # Bring in newly added/updated upstream project entries and collections without touching fork UI
+          BEFORE=$(git rev-parse HEAD)
+          git checkout upstream/main -- projects/ || true
+          node scripts/validate.mjs --offline
+
+          if ! git diff --quiet -- projects/; then
+            git add projects/
+            git commit -m "Sync community project entries from upstream"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger Pages deploy if updated
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --repo "${{ github.repository }}"
