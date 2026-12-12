@@ -78,23 +78,17 @@ function renderTags(tags = []) {
   return `<ul class="tags" aria-label="Tags">${tags.map((t) => `<li>${escapeHtml(tagLabel(t))}</li>`).join('')}</ul>`;
 }
 
-function renderCard(p, memberOf) {
+function renderCard(p, memberOf, titles = null, showPlatform = false) {
+  const badges = titles
+    ? (memberOf.get(p.id) ?? []).map((id) => ` <span class="badge">${escapeHtml(titles.get(id))}</span>`).join('')
+    : '';
+  const plat = showPlatform && p.platform && p.platform !== 'touch' ? ` <span class="badge">${escapeHtml(platformLabel(p.platform))}</span>` : '';
   return `<li class="card" ${itemAttrs(p, memberOf)}>
-<h3 class="card-title">${link(p.repo, p.name, 'card-link')}</h3>
+<h3 class="card-title">${link(p.repo, p.name, 'card-link')}${badges}${plat}</h3>
 <p class="card-creator">${authorHtml(p)}</p>
 <p class="card-desc">${escapeHtml(p.description)}</p>
 ${renderTags(p.tags)}
 </li>`;
-}
-
-function renderRow(p, memberOf, titles) {
-  const badges = (memberOf.get(p.id) ?? []).map((id) => ` <span class="badge">${escapeHtml(titles.get(id))}</span>`).join('');
-  return `<tr ${itemAttrs(p, memberOf)}>
-<td class="name">${link(p.repo, p.name, 'name-link')}${badges}<p class="desc">${escapeHtml(p.description)}</p></td>
-<td data-label="Tags">${renderTags(p.tags)}</td>
-<td data-label="Author">${authorHtml(p)}</td>
-<td data-label="Platform"><span class="platform">${escapeHtml(platformLabel(p.platform))}</span></td>
-</tr>`;
 }
 
 function renderFeatured(c, projectsById, memberOf) {
@@ -115,14 +109,14 @@ ${cards.join('\n')}
 
 function renderRest(list, memberOf, titles, hasFeatured) {
   if (!list.length) return '';
+  const cards = list.map((p) => renderCard(p, memberOf, titles, true));
   return `<section class="panel" data-section aria-labelledby="more-projects">
-<h2 id="more-projects">${hasFeatured ? 'More projects' : 'All projects'}</h2>
-<div class="scroll"><table>
-<thead><tr><th scope="col">Name</th><th scope="col">Tags</th><th scope="col">Author</th><th scope="col">Platform</th></tr></thead>
-<tbody>
-${list.map((p) => renderRow(p, memberOf, titles)).join('\n')}
-</tbody>
-</table></div>
+<div class="collection-head">
+<h2 id="more-projects">${hasFeatured ? 'Community' : 'All projects'}</h2>
+</div>
+<ul class="instrument-grid">
+${cards.join('\n')}
+</ul>
 </section>`;
 }
 
@@ -241,8 +235,11 @@ const CSS = `:root {
   --soft: #c8c8c8;
   --cream: #f0e0a8;
   --dark-text: #1a1a1a;
+  --ok: #3fb97a;
+  --warn: #ff8a78;
   --font-body: "altivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: "fractul-variable", "altivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -318,11 +315,53 @@ td.name { min-width: 18rem; }
 /* Upload to device: buttons added by page-flash.js, dialog built by flash.js. */
 .btn-flash { position: relative; z-index: 1; padding: 6px 11px 7px; }
 .btn-flash:disabled { opacity: .6; cursor: progress; }
-.flash-row { margin-top: 10px; }
+.flash-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .card .flash-row { margin-top: auto; padding-top: 14px; }
 .card .tags + .flash-row { margin-top: 0; padding-top: 12px; }
 .card:hover .btn-flash { color: var(--dark-text); border-color: var(--dark-text); }
 .card .btn-flash:hover { color: var(--cream); background: var(--dark-text); border-color: var(--dark-text); }
+.card:hover .badge { color: var(--cream); background: var(--dark-text); }
+.mt-bar { margin: 32px 0 24px; border: 1px solid var(--border); scroll-margin-top: 76px; }
+.mt-head { padding-bottom: 18px; }
+.mt-meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.mt-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mt-manual { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 20px; }
+.mt-step { padding: 14px 16px; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; }
+.mt-step h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--cream); text-transform: uppercase; letter-spacing: .04em; }
+.mt-step p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--soft); }
+.mt-step code { font: 12px var(--font-mono); color: var(--cream); }
+.mt-banks { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+.mt-pad-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mt-device-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; padding: 10px 14px; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 6px; font-size: 13.5px; color: var(--soft); }
+.mt-device-bar progress { flex: 1 1 160px; max-width: 260px; height: 10px; accent-color: var(--cream); }
+.mt-device-bar.ok { border-color: var(--ok); color: var(--ok); }
+.mt-device-bar.warn { border-color: var(--cream); color: var(--cream); }
+.mt-device-bar.err { border-color: var(--warn); color: var(--warn); }
+.mt-pads { display: grid; gap: 8px; }
+.mt-row-top { display: grid; grid-template-columns: 1fr 0.7fr 1fr; gap: 8px; }
+.mt-row-mid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.mt-row-bot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 66%; margin: 0 auto; width: 100%; }
+.mt-pad { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 62px; padding: 9px 11px; text-align: left; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; color: var(--text); cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.mt-pad:hover { border-color: var(--cream); }
+.mt-pad.empty { background: #141414; border-style: dashed; }
+.mt-pad-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font: 600 11px/1 var(--font-mono); color: var(--cream); }
+.mt-pad.empty .mt-pad-top { color: var(--muted); }
+.mt-pad-name { margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-pad.empty .mt-pad-name { color: var(--muted); font-weight: 400; }
+.mt-pad-clear { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 3px; font-size: 13px; line-height: 1; }
+.mt-pad-clear:hover { color: var(--text); }
+.mt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.pad-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pad-picker-group { margin-top: 12px; }
+.pad-picker-group h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pad-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pad-choice { padding: 9px 12px; text-align: left; font: 600 13px/1.25 var(--font-body); color: var(--text); background: var(--panel-alt); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: all .15s ease; }
+.pad-choice:hover { border-color: var(--cream); color: var(--cream); }
+.pad-choice.active { background: var(--cream); border-color: var(--cream); color: var(--dark-text); }
+@media (max-width: 820px) {
+  .mt-manual { grid-template-columns: 1fr; }
+  .mt-row-top, .mt-row-mid, .mt-row-bot { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+}
 dialog.flash { --ok: #3fb97a; --warn: #ff8a78; width: min(100% - 32px, 760px); max-height: calc(100vh - 32px); overflow-y: auto; padding: 24px 28px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 24px 64px rgba(0, 0, 0, .78); }
 dialog.flash::backdrop { background: rgba(0, 0, 0, .75); backdrop-filter: blur(4px); }
 dialog.flash .modal { display: flex; flex-direction: column; gap: 14px; }
@@ -385,7 +424,7 @@ if (errors.length) {
 const entries = projects.map((p) => p.data);
 const repoUrl = `https://github.com/${process.env.GITHUB_REPOSITORY || DEFAULT_REPOSITORY}`;
 const scripts = [];
-for (const name of ['page-filters.js', 'page-flash.js']) {
+for (const name of ['page-filters.js', 'page-flash.js', 'page-multitouch.js']) {
   const text = (await readFile(path.join(ROOT, 'scripts', name), 'utf8')).trim();
   // These sequences change how browsers parse an inline script's content.
   if (/<\/?script|<!--/i.test(text)) throw new Error(`scripts/${name} must not contain "<script", "</script" or "<!--"`);

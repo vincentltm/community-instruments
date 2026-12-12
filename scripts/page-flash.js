@@ -31,19 +31,25 @@
       }));
 
   const addScript = (path) =>
-    new Promise((resolve, reject) => {
-      const el = document.createElement('script');
-      el.onload = resolve;
-      el.onerror = () => reject(new Error(`${path} did not load`));
-      el.src = path;
-      document.head.append(el);
-    });
+    (window.__loadedScripts ||= new Map()).get(path) ||
+    (() => {
+      const p = new Promise((resolve, reject) => {
+        const node = document.createElement('script');
+        node.onload = resolve;
+        node.onerror = () => reject(new Error(`${path} did not load`));
+        node.src = path;
+        document.head.append(node);
+      });
+      window.__loadedScripts.set(path, p);
+      return p;
+    })();
 
   // In order: dfuse.js needs dfu.js. A failed load is retried on the next click.
   let loading = null;
   function load() {
     Object.assign(window, { esc, escAttr, normRepo, loadDirectory });
     loading ||= SCRIPTS.reduce((p, path) => p.then(() => addScript(path)), Promise.resolve()).catch((err) => {
+      window.__loadedScripts?.delete(path);
       loading = null;
       throw err;
     });
@@ -96,20 +102,28 @@
     dialog?.querySelector('.mhead')?.after(summary(item, repo));
   }
 
-  for (const item of document.querySelectorAll('[data-project][data-platform="touch"]')) {
+  for (const item of document.querySelectorAll('[data-project]')) {
     const link = item.querySelector('.card-link, .name-link');
     if (!link) continue;
     const name = link.textContent;
     const repo = link.getAttribute('href');
+    const authorLink = item.querySelector('.card-creator a')?.getAttribute('href') || '';
+    const hasManual = authorLink && !/^https?:\/\/(github\.com|codeberg\.org)\/[^/]+\/?$/i.test(authorLink);
+
     const row = document.createElement('div');
     row.className = 'flash-row';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn-outline btn-flash';
-    button.title = "Checks the latest release's .bin and writes it over USB";
-    button.textContent = LABEL;
-    button.addEventListener('click', () => open(button, item, name, repo));
-    row.append(button);
+    if (item.dataset.platform === 'touch') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn-outline btn-flash';
+      button.title = "Checks the latest release's .bin and writes it over USB";
+      button.textContent = LABEL;
+      button.addEventListener('click', () => open(button, item, name, repo));
+      row.append(button);
+    }
+    row.append(outLink(repo, 'GitHub ↗'));
+    if (hasManual) row.append(outLink(authorLink, 'Manual ↗'));
+    row.querySelectorAll('a').forEach((a) => a.classList.add('btn-flash'));
     (item.querySelector('td.name') ?? item).append(row);
   }
 })();

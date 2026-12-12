@@ -144,8 +144,8 @@ test('page has one inline script and the Typekit stylesheet as its only external
   // The uploader's scripts load from this site, and only after a click.
   const inline = html.slice(html.indexOf('<script>'), html.indexOf('</script>'));
   assert.doesNotMatch(inline, /https?:\/\//);
-  const loaded = [...inline.matchAll(/'([\w/.-]+\.js)'/g)].map((m) => m[1]);
-  assert.deepEqual(loaded, ['vendor/webdfu/dfu.js', 'vendor/webdfu/dfuse.js', 'flash.js']);
+  const loaded = [...new Set([...inline.matchAll(/'([\w/.-]+\.js)'/g)].map((m) => m[1]))];
+  assert.deepEqual(loaded, ['vendor/webdfu/dfu.js', 'vendor/webdfu/dfuse.js', 'flash.js', 'packer.js', 'multitouch.js']);
   for (const file of [...loaded, 'vendor/libdaisy/dsy_bootloader_v6_4-intdfu-2000ms.bin', 'vendor/webdfu/LICENSE', 'vendor/libdaisy/LICENSE']) {
     assert.ok(existsSync(path.join(out, file)), `dist/${file} is missing`);
   }
@@ -190,12 +190,12 @@ test('page: featured cards, table with badges, tabs and pills', () => {
   assert.doesNotMatch(featured, /data-project="(plain|loose)"/);
   assert.doesNotMatch(html, /id="collection-cohort-zero"/);
 
-  // Everything else is in the table, with a badge for each non-featured collection.
-  const table = html.slice(html.indexOf('id="more-projects"'));
-  assert.match(table, /<tr data-project="plain" data-tags="synth" data-platform="touch" data-collections="cohort-zero"/);
-  assert.match(table, /<span class="badge">Cohort Zero<\/span>/);
-  assert.match(table, /<tr data-project="loose" data-tags="" data-platform="audrey" data-collections=""/);
-  assert.doesNotMatch(table, /data-project="(alpha|beta)"/);
+  // Everything else is in the card grid, with a badge for each non-featured collection.
+  const rest = html.slice(html.indexOf('id="more-projects"'));
+  assert.match(rest, /<li class="card" data-project="plain" data-tags="synth" data-platform="touch" data-collections="cohort-zero"/);
+  assert.match(rest, /<span class="badge">Cohort Zero<\/span>/);
+  assert.match(rest, /<li class="card" data-project="loose" data-tags="" data-platform="audrey" data-collections=""/);
+  assert.doesNotMatch(rest, /data-project="(alpha|beta)"/);
 
   // Tabs: All, featured, other collections, then Community.
   const tabs = [...html.matchAll(/data-tab="([^"]+)"[^>]*>[^<]*\(<span data-count>(\d+)/g)].map((m) => `${m[1]}=${m[2]}`);
@@ -230,7 +230,7 @@ test('empty directory shows the empty state', () => {
   const { res, html } = build(empty);
   assert.equal(res.status, 0, res.stderr);
   assert.match(html, /No projects are listed yet/);
-  assert.doesNotMatch(html, /<table/);
+  assert.doesNotMatch(html, /class="instrument-grid"/);
 });
 
 test('optional firmware block stays valid', () => {
