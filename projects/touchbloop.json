@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "touchbloop",
+  "name": "TouchBloop",
+  "description": "Glitch and beat-repeat micro-looper inspired by Chase Bliss Blooper.",
+  "author": {
+    "name": "Synthux Academy",
+    "url": "https://github.com/Synthux-Academy"
+  },
+  "repo": "https://github.com/Synthux-Academy/TouchBloop",
+  "platform": "touch",
+  "tags": ["looper", "fx", "experimental"]
+}

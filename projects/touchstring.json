@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "touchstring",
+  "name": "TouchString",
+  "description": "Polyphonic physical modeling string synthesizer.",
+  "author": {
+    "name": "Synthux Academy",
+    "url": "https://github.com/Synthux-Academy"
+  },
+  "repo": "https://github.com/Synthux-Academy/TouchString",
+  "platform": "touch",
+  "tags": ["synth"]
+}

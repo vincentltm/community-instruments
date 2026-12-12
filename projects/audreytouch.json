@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "audreytouch",
+  "name": "AudreyTouch",
+  "description": "Audrey II horrorscape feedback synthesizer built for film composers and sound designers.",
+  "author": {
+    "name": "Synthux Academy",
+    "url": "https://github.com/Synthux-Academy"
+  },
+  "repo": "https://github.com/Synthux-Academy/AudreyTouch",
+  "platform": "touch",
+  "tags": ["drone", "synth", "fx"]
+}

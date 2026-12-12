@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "touchfx",
+  "name": "TouchFX",
+  "description": "Multi-effects engine with modulated delay, reverb, multi-stage drive, and bitcrusher.",
+  "author": {
+    "name": "Synthux Academy",
+    "url": "https://github.com/Synthux-Academy"
+  },
+  "repo": "https://github.com/Synthux-Academy/TouchFX",
+  "platform": "touch",
+  "tags": ["fx"]
+}

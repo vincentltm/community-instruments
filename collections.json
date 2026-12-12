@@ -2,6 +2,13 @@
   "schema_version": 1,
   "collections": [
     {
+      "id": "official",
+      "title": "Official Synthux",
+      "description": "Official Touch II instruments by Synthux Academy.",
+      "featured": true,
+      "projects": ["touchbass", "touchstring", "audreytouch", "touchbloop", "touchfx"]
+    },
+    {
       "id": "residency-2026",
       "title": "Residency 2026",
       "description": "Eight Simple Touch 2 firmwares from Cohort #02 of the Synthux Residency.",

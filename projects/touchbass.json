@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "touchbass",
+  "name": "TouchBass",
+  "description": "Dual-oscillator mono and paraphonic bass synthesizer with arpeggiator, filter, and reverb.",
+  "author": {
+    "name": "Synthux Academy",
+    "url": "https://github.com/Synthux-Academy"
+  },
+  "repo": "https://github.com/Synthux-Academy/TouchBass",
+  "platform": "touch",
+  "tags": ["synth"]
+}
